@@ -2,7 +2,6 @@
 
 from typing import Optional, List, Dict, Any
 from datetime import datetime
-from uuid import UUID
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -31,7 +30,7 @@ class APIKeyCreateRequest(BaseModel):
 class APIKeyCreateResponse(BaseModel):
     """Response schema for API key creation"""
     
-    id: UUID = Field(..., description="API key ID")
+    id: str = Field(..., description="API key ID")
     api_key: str = Field(..., description="The API key (only shown once)")
     name: str = Field(..., description="Name of the API key")
     description: Optional[str] = Field(None, description="Description")
@@ -43,8 +42,8 @@ class APIKeyCreateResponse(BaseModel):
 
 class APIKeyResponse(BaseModel):
     """Response schema for API key information (without the actual key)"""
-    
-    id: UUID = Field(..., description="API key ID")
+
+    id: str = Field(..., description="API key ID")
     name: str = Field(..., description="Name of the API key")
     description: Optional[str] = Field(None, description="Description")
     key_prefix: str = Field(..., description="Key prefix for identification")
@@ -98,7 +97,7 @@ class APIKeyUpdateRequest(BaseModel):
 class APIKeyStatsResponse(BaseModel):
     """Response schema for API key statistics"""
     
-    id: UUID = Field(..., description="API key ID")
+    id: str = Field(..., description="API key ID")
     name: str = Field(..., description="Name of the API key")
     created_at: datetime = Field(..., description="Creation time")
     last_used_at: Optional[datetime] = Field(None, description="Last usage time")

@@ -7,21 +7,20 @@ from sqlalchemy import (
     Column, String, BigInteger, Boolean, DateTime,
     Integer, Text, ForeignKey, Index, Float, DECIMAL
 )
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.db.base import Base
 
 
 class UsageLog(Base):
     """Usage log model for tracking API requests and token consumption"""
-    
+
     __tablename__ = "usage_logs"
-    
-    # Primary key
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    
+
+    # Primary key (use String for SQLite compatibility)
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+
     # Foreign key to API key
-    api_key_id = Column(UUID(as_uuid=True), ForeignKey("api_keys.id", ondelete="CASCADE"), nullable=False)
+    api_key_id = Column(String(36), ForeignKey("api_keys.id", ondelete="CASCADE"), nullable=False)
     
     # Request information
     request_id = Column(String(100), nullable=True, index=True)

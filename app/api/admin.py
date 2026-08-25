@@ -2,7 +2,6 @@
 
 from typing import Optional
 from datetime import timedelta
-from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status, Body
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -185,7 +184,7 @@ async def list_api_keys(
 
 @router.get("/api-keys/{api_key_id}", response_model=APIKeyResponse)
 async def get_api_key(
-    api_key_id: UUID,
+    api_key_id: str,
     admin_user: str = Depends(get_admin_token),
     db: AsyncSession = Depends(get_db),
 ) -> APIKeyResponse:
@@ -232,7 +231,7 @@ async def get_api_key(
 
 @router.post("/api-keys/{api_key_id}/disable", response_model=dict)
 async def disable_api_key(
-    api_key_id: UUID,
+    api_key_id: str,
     admin_user: str = Depends(get_admin_token),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
@@ -267,7 +266,7 @@ async def disable_api_key(
 
 @router.post("/api-keys/{api_key_id}/enable", response_model=dict)
 async def enable_api_key(
-    api_key_id: UUID,
+    api_key_id: str,
     admin_user: str = Depends(get_admin_token),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
@@ -302,7 +301,7 @@ async def enable_api_key(
 
 @router.delete("/api-keys/{api_key_id}", response_model=dict)
 async def delete_api_key(
-    api_key_id: UUID,
+    api_key_id: str,
     hard_delete: bool = False,
     admin_user: str = Depends(get_admin_token),
     db: AsyncSession = Depends(get_db),
@@ -341,7 +340,7 @@ async def delete_api_key(
 
 @router.get("/api-keys/{api_key_id}/stats", response_model=APIKeyStatsResponse)
 async def get_api_key_stats(
-    api_key_id: UUID,
+    api_key_id: str,
     admin_user: str = Depends(get_admin_token),
     db: AsyncSession = Depends(get_db),
 ) -> APIKeyStatsResponse:

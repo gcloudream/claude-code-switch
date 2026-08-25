@@ -4,58 +4,57 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 from sqlalchemy import (
-    Column, String, BigInteger, Boolean, DateTime, 
-    Integer, Text, Index, CheckConstraint
+    Column, String, BigInteger, Boolean, DateTime,
+    Integer, Text, Index, CheckConstraint, JSON
 )
-from sqlalchemy.dialects.postgresql import UUID, ARRAY
 from sqlalchemy.orm import relationship
 from app.db.base import Base
 
 
 class APIKey(Base):
     """API Key model for user authentication and quota management"""
-    
+
     __tablename__ = "api_keys"
-    
-    # Primary key
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    
+
+    # Primary key (use String for SQLite compatibility)
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+
     # Key information (store hash, not plain text)
     api_key_hash = Column(String(64), unique=True, nullable=False, index=True)
     key_prefix = Column(String(20), nullable=False)  # First few chars for identification
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
-    
+
     # Token limits and usage
     token_limit = Column(BigInteger, nullable=False, default=1000000)  # 1M tokens
     token_used = Column(BigInteger, nullable=False, default=0)
-    
+
     # Rate limiting tier
     rate_limit_tier = Column(String(50), nullable=False, default="basic")
-    
+
     # Status flags
     is_active = Column(Boolean, nullable=False, default=True)
     is_deleted = Column(Boolean, nullable=False, default=False)
-    
+
     # Timestamps (timezone-aware)
     created_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     last_used_at = Column(DateTime(timezone=True), nullable=True)
     expires_at = Column(DateTime(timezone=True), nullable=True)
     deleted_at = Column(DateTime(timezone=True), nullable=True)  # Soft delete timestamp
-    
+
     # Statistics
     request_count = Column(BigInteger, nullable=False, default=0)
     error_count = Column(BigInteger, nullable=False, default=0)
-    
-    # Metadata and security
+
+    # Metadata and security (use JSON for SQLite compatibility)
     metadata_json = Column(Text, nullable=True)  # JSON string for additional metadata
-    allowed_ips = Column(ARRAY(String), nullable=True)  # IP whitelist
-    allowed_origins = Column(ARRAY(String), nullable=True)  # Origin whitelist
-    
+    allowed_ips = Column(JSON, nullable=True)  # IP whitelist
+    allowed_origins = Column(JSON, nullable=True)  # Origin whitelist
+
     # Relationships
     usage_logs = relationship("UsageLog", back_populates="api_key", cascade="all, delete-orphan")
-    
+
     # Indexes and constraints
     __table_args__ = (
         Index("idx_api_key_hash_active", "api_key_hash", "is_active"),

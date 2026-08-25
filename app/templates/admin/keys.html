@@ -728,13 +728,26 @@ function closeKeyDetailsModal() {
 
 async function handleCreateKey(e) {
     e.preventDefault();
-    
+
     const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData.entries());
-    
-    // Convert numeric fields
-    if (data.token_limit) data.token_limit = parseInt(data.token_limit);
-    if (data.expires_in_days) data.expires_in_days = parseInt(data.expires_in_days);
+    const data = {};
+
+    // Process form data, handle empty values and type conversion
+    for (let [key, value] of formData.entries()) {
+        if (value === '' || value === null || value === undefined) {
+            // Skip empty values - let backend use defaults
+            continue;
+        }
+        // Convert numeric fields
+        if (key === 'token_limit' || key === 'expires_in_days') {
+            const num = parseInt(value, 10);
+            if (!isNaN(num)) {
+                data[key] = num;
+            }
+        } else {
+            data[key] = value;
+        }
+    }
     
     const submitBtn = e.target.querySelector('button[type="submit"]');
     const originalText = submitBtn.textContent;
@@ -759,7 +772,20 @@ async function handleCreateKey(e) {
             showApiKeyResult(result);
             setTimeout(() => location.reload(), 2000);
         } else {
-            window.claudeRelay.showAlert(result.detail || '创建失败', 'error');
+            // Handle error details - could be string or array of validation errors
+            let errorMsg = '创建失败';
+            if (result.detail) {
+                if (typeof result.detail === 'string') {
+                    errorMsg = result.detail;
+                } else if (Array.isArray(result.detail)) {
+                    errorMsg = result.detail.map(e => e.msg || e.message || JSON.stringify(e)).join(', ');
+                } else if (result.detail.msg) {
+                    errorMsg = result.detail.msg;
+                } else {
+                    errorMsg = JSON.stringify(result.detail);
+                }
+            }
+            window.claudeRelay.showAlert(errorMsg, 'error');
         }
     } catch (error) {
         console.error('Error creating API key:', error);

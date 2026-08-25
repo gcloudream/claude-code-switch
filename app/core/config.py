@@ -3,7 +3,7 @@
 import os
 from typing import Optional, Any
 from functools import lru_cache
-from pydantic import Field, PostgresDsn, RedisDsn, field_validator
+from pydantic import Field, RedisDsn, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,8 +27,8 @@ class Settings(BaseSettings):
     port: int = Field(default=8000)
     
     # Database
-    database_url: PostgresDsn = Field(
-        default="postgresql+asyncpg://user:password@localhost:5432/relay_station"
+    database_url: str = Field(
+        default="sqlite+aiosqlite:///./relay_station.db"
     )
     database_pool_size: int = Field(default=20)
     database_max_overflow: int = Field(default=10)
